@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Alerts & Logs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Automated Alerts &amp; Stock Logs</h1>
+    <p>Low-stock and expiry notifications sent via Amazon SNS</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <h2 style="font-size:1.1rem; margin-bottom:1rem;">Stock &amp; Expiry Alerts</h2>
+  {% if alerts %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Medicine</th>
+            <th>Message</th>
+            <th>Timestamp</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+            <tr>
+              <td>
+                <span class="badge {% if a.alert_type == 'LOW_STOCK' or a.alert_type == 'EXPIRED' %}badge-danger{% else %}badge-warning{% endif %}">
+                  {{ a.alert_type.replace('_', ' ') }}
+                </span>
+              </td>
+              <td><strong>{{ a.medicine_name }}</strong></td>
+              <td>{{ a.message }}</td>
+              <td><small style="color:var(--muted);">{{ a.created_at }}</small></td>
+              <td>
+                <span class="badge {% if a.status == 'RESOLVED' %}badge-success{% else %}badge-warning{% endif %}">
+                  {{ a.status }}
+                </span>
+              </td>
+              <td>
+                {% if a.status != 'RESOLVED' %}
+                  <form method="POST" action="{{ url_for('resolve_alert', alert_id=a.alert_id) }}">
+                    <button type="submit" class="btn btn-outline btn-sm">Resolve</button>
+                  </form>
+                {% else %}
+                  <small style="color:var(--muted);">Done</small>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">No alerts recorded yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 style="font-size:1.1rem; margin-bottom:1rem;">Recent Stock Transactions</h2>
+  {% if transactions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Medicine</th>
+            <th>Action</th>
+            <th>Qty Change</th>
+            <th>Notes</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            <tr>
+              <td><code>{{ tx.transaction_id }}</code></td>
+              <td><strong>{{ tx.medicine_name }}</strong></td>
+              <td><span class="badge badge-success">{{ tx.action }}</span></td>
+              <td>{{ tx.quantity_change }}</td>
+              <td>{{ tx.notes }}</td>
+              <td><small style="color:var(--muted);">{{ tx.timestamp }}</small></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">No transactions logged yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

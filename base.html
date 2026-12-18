@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Dashboard{% endblock %} | MediStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --burgundy: #4B1028;
+      --deep-wine: #651B36;
+      --dark-burgundy: #3B1022;
+      --ivory: #F8F2E8;
+      --pearl: #FFFDF8;
+      --gold: #D4AF37;
+      --light-gold: #E8D5A3;
+      --text: #2C0B18;
+      --muted: #6E525D;
+      --border: #E8D5A3;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(75, 16, 40, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--ivory);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .brand-name {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Header */
+    .top-header {
+      background: var(--burgundy);
+      color: var(--pearl);
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--pearl);
+    }
+
+    .brand-cross {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #B68D2C);
+      color: var(--dark-burgundy);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.4);
+    }
+
+    .brand-name { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.03em; color: var(--light-gold); }
+
+    .header-search { flex: 1; max-width: 360px; min-width: 180px; }
+    .header-search input {
+      width: 100%;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.12);
+      color: var(--pearl);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+    }
+    .header-search input::placeholder { color: var(--light-gold); opacity: 0.8; }
+
+    .header-right { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+
+    .role-pill {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--light-gold);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .notif-btn {
+      position: relative;
+      text-decoration: none;
+      font-size: 1.15rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 10px;
+      background: var(--deep-wine);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--gold);
+      color: var(--dark-burgundy);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+    }
+
+    .admin-profile { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 500; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--gold); color: var(--dark-burgundy);
+      display: grid; place-items: center; font-weight: 700; font-size: 0.82rem;
+    }
+
+    .logout-link {
+      color: var(--light-gold);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .logout-link:hover { background: var(--deep-wine); }
+
+    /* App Shell */
+    .app-shell { display: flex; flex: 1; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--dark-burgundy);
+      color: var(--light-gold);
+      padding: 1.25rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      border-right: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .sidebar-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      padding: 0.75rem 0.75rem 0.25rem;
+      font-weight: 600;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: linear-gradient(90deg, var(--deep-wine), var(--burgundy));
+      color: var(--gold);
+      border-left: 3px solid var(--gold);
+    }
+
+    main { flex: 1; padding: 1.5rem 1.75rem; min-width: 0; }
+
+    .card {
+      background: var(--pearl);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 10px 26px rgba(75, 16, 40, 0.1); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--burgundy); color: var(--pearl); border-color: var(--gold); }
+    .btn-primary:hover { background: var(--deep-wine); transform: translateY(-1px); }
+    .btn-outline { background: var(--pearl); border-color: var(--gold); color: var(--burgundy); }
+    .btn-outline:hover { background: var(--ivory); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--burgundy); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--ivory); }
+    tr:last-child td { border-bottom: none; }
+
+    .flash-list { list-style: none; margin-bottom: 1rem; }
+    .flash-item {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .flash-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .flash-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+
+    footer {
+      background: var(--dark-burgundy);
+      color: var(--light-gold);
+      border-top: 2px solid var(--gold);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+    }
+    footer a { color: var(--gold); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 0.65rem; border-right: none; border-bottom: 1px solid var(--gold); }
+      .sidebar-label { display: none; }
+      .sidebar a { white-space: nowrap; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-left">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-cross">+</span>
+        <span class="brand-name">MediStock</span>
+      </a>
+    </div>
+
+    <form class="header-search" method="GET" action="{{ url_for('inventory') }}">
+      <input type="text" name="q" placeholder="Search medicines, generics, batches..." />
+    </form>
+
+    <div class="header-right">
+      <span style="font-size:0.78rem; color:var(--light-gold);">Role:</span>
+      <a href="{{ url_for('switch_role', role='Admin') }}" class="role-pill">Admin</a>
+      <a href="{{ url_for('switch_role', role='Pharmacist') }}" class="role-pill">Pharmacist</a>
+      <a href="{{ url_for('switch_role', role='Viewer') }}" class="role-pill">Viewer</a>
+
+      <a href="{{ url_for('alerts') }}" class="notif-btn" title="Notifications & Alerts">
+        &#128276;
+        {% if active_alerts is defined and active_alerts|length > 0 %}
+          <span class="notif-badge">{{ active_alerts|length }}</span>
+        {% endif %}
+      </a>
+      <div class="admin-profile">
+        <span class="avatar">{{ current_role[:2]|upper }}</span>
+        <span>{{ current_role }}</span>
+      </div>
+      <a href="{{ url_for('index') }}" class="logout-link" onclick="alert('Session locked. Thank you for using MediStock.'); return false;">Logout</a>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-label">Overview</div>
+      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('inventory') }}" class="{% if request.endpoint == 'inventory' %}active{% endif %}">Medicine Management</a>
+      <a href="{{ url_for('inventory') }}?category=Tablets">Medicine Categories</a>
+      <a href="{{ url_for('suppliers') }}" class="{% if request.endpoint == 'suppliers' %}active{% endif %}">Suppliers</a>
+
+      <div class="sidebar-label">Operations</div>
+      <a href="{{ url_for('inventory') }}">Stock Management</a>
+      <a href="{{ url_for('add_medicine') }}" class="{% if request.endpoint == 'add_medicine' %}active{% endif %}">Purchase Orders</a>
+      <a href="{{ url_for('inventory') }}">Medicine Distribution</a>
+      <a href="{{ url_for('alerts') }}" class="{% if request.endpoint == 'alerts' %}active{% endif %}">Expiry Management</a>
+
+      <div class="sidebar-label">Administration</div>
+      <a href="{{ url_for('reports') }}" class="{% if request.endpoint == 'reports' %}active{% endif %}">Reports &amp; Analytics</a>
+      <a href="{{ url_for('switch_role', role='Admin') }}">User Management</a>
+      <a href="{{ url_for('health') }}">Settings</a>
+    </aside>
+
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul class="flash-list">
+            {% for category, message in messages %}
+              <li class="flash-item flash-{{ category }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer>
+    <div>&copy; 2026 MediStock &mdash; Royal Medical Inventory Management System.</div>
+    <div>Version <strong>2.0.0</strong> &bull; <a href="{{ url_for('reports') }}">Help / Support</a></div>
+  </footer>
+
+  <script>
+    setTimeout(() => {
+      document.querySelectorAll('.flash-item').forEach(el => {
+        el.style.transition = 'opacity 0.4s';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 400);
+      });
+    }, 4500);
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

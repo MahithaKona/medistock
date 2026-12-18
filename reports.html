@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 style="font-size:1.65rem; color:var(--burgundy);">Reports &amp; Analytics</h1>
+  <p style="color:var(--muted); font-size:0.9rem;">Downloadable CSV reports for audits, stock reconciliation, and compliance</p>
+</div>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
+  <div class="card">
+    <h3 style="font-size:1.05rem; color:var(--burgundy); margin-bottom:0.4rem;">Stock Report</h3>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">Current quantities, minimum thresholds, and stock status.</p>
+    <a href="{{ url_for('download_report', report_type='stock') }}" class="btn btn-primary btn-sm">Download CSV</a>
+  </div>
+  <div class="card">
+    <h3 style="font-size:1.05rem; color:var(--burgundy); margin-bottom:0.4rem;">Medicine Catalogue</h3>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">Complete list of medicines, generics, batches, and categories.</p>
+    <a href="{{ url_for('download_report', report_type='medicines') }}" class="btn btn-primary btn-sm">Download CSV</a>
+  </div>
+  <div class="card">
+    <h3 style="font-size:1.05rem; color:var(--burgundy); margin-bottom:0.4rem;">Supplier Report</h3>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">Supplier directory, contact details, and pending orders.</p>
+    <a href="{{ url_for('download_report', report_type='suppliers') }}" class="btn btn-primary btn-sm">Download CSV</a>
+  </div>
+  <div class="card">
+    <h3 style="font-size:1.05rem; color:var(--burgundy); margin-bottom:0.4rem;">Expiry Report</h3>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">Batches sorted by expiry date for compliance.</p>
+    <a href="{{ url_for('download_report', report_type='expiry') }}" class="btn btn-primary btn-sm">Download CSV</a>
+  </div>
+  <div class="card">
+    <h3 style="font-size:1.05rem; color:var(--burgundy); margin-bottom:0.4rem;">Transaction Report</h3>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">Full audit trail of stock-in, stock-out, and edits.</p>
+    <a href="{{ url_for('download_report', report_type='transactions') }}" class="btn btn-primary btn-sm">Download CSV</a>
+  </div>
+</div>
+{% endblock %}

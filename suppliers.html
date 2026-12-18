@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 style="font-size:1.65rem; color:var(--burgundy);">Supplier Management</h1>
+  <p style="color:var(--muted); font-size:0.9rem;">Verified pharmaceutical suppliers, contact details, supplied medicines, and pending orders</p>
+</div>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1rem;">
+  {% for s in suppliers %}
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+        <h3 style="font-size:1.1rem; color:var(--burgundy);">{{ s.name }}</h3>
+        <span class="badge {% if s.pending_orders > 0 %}badge-warning{% else %}badge-success{% endif %}">
+          {{ s.pending_orders }} Pending Orders
+        </span>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted);">
+        <strong>Contact:</strong> {{ s.contact }}<br>
+        <strong>Email:</strong> {{ s.email }}<br>
+        <strong>Last Order:</strong> {{ s.last_order }}
+      </p>
+      <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid var(--border); font-size:0.84rem;">
+        <strong>Supplied Medicines ({{ s.supplied_medicines|length }}):</strong><br>
+        <span style="color:var(--muted);">{{ s.supplied_medicines[:6]|join(', ') }}{% if s.supplied_medicines|length > 6 %}...{% endif %}</span>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

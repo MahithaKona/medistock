@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Medicine Management{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <h1 style="font-size:1.65rem; color:var(--burgundy);">Medicine Catalogue &amp; Stock</h1>
+    <p style="color:var(--muted); font-size:0.9rem;">Manage batches, storage locations, expiry restrictions, and stock levels</p>
+  </div>
+  <a href="{{ url_for('add_medicine') }}" class="btn btn-primary">+ Add Medicine</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.25rem;">
+  <form method="GET" action="{{ url_for('inventory') }}" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by medicine, generic name, batch, or supplier..."
+      style="flex:1; min-width:220px; padding:0.55rem 0.9rem; border:1px solid var(--gold); border-radius:8px; font-family:'Poppins',sans-serif;" />
+    <select name="category" style="padding:0.55rem 0.9rem; border:1px solid var(--gold); border-radius:8px; font-family:'Poppins',sans-serif;">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or selected_category %}
+      <a href="{{ url_for('inventory') }}" class="btn btn-outline">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Category</th>
+          <th>Batch &amp; Location</th>
+          <th>Qty / Min</th>
+          <th>Expiry</th>
+          <th>Status</th>
+          <th>Stock In / Out</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in medicines %}
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <img src="{{ m.name | med_image(m.category) }}" alt="{{ m.name }}"
+                  style="width:80px; height:80px; border-radius:12px; object-fit:contain; background:#FFFDF8; padding:4px; flex-shrink:0; border:1.5px solid var(--gold); transition:transform 0.2s ease;"
+                  onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'" />
+                <div>
+                  <strong>{{ m.name }}</strong><br>
+                  <small style="color:var(--muted);">{{ m.generic_name }} &bull; {{ m.selling_price | inr }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ m.category }}</td>
+            <td><code>{{ m.batch_number }}</code><br><small style="color:var(--muted);">{{ m.storage_location }}</small></td>
+            <td><strong>{{ m.quantity }}</strong> / {{ m.min_threshold }}</td>
+            <td>{{ m.expiry_date }}</td>
+            <td>
+              <span class="badge {% if m.status == 'In Stock' %}badge-success{% elif m.status == 'Expiring Soon' %}badge-warning{% else %}badge-danger{% endif %}">
+                {{ m.status }}
+              </span>
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('update_stock', medicine_id=m.medicine_id) }}" style="display:flex; gap:0.35rem; align-items:center;">
+                <input type="number" name="amount" min="1" value="10" required style="width:60px; padding:0.3rem; border:1px solid var(--gold); border-radius:6px;" />
+                <button type="submit" name="action" value="RESTOCK" class="btn btn-primary btn-sm">+ In</button>
+                <button type="submit" name="action" value="DISPENSE" class="btn btn-outline btn-sm" {% if m.is_expired %}disabled title="Expired stock cannot be distributed"{% endif %}>- Out</button>
+              </form>
+            </td>
+            <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="alert('Medicine: {{ m.name }}\nGeneric: {{ m.generic_name }}\nSupplier: {{ m.supplier }}\nPurchase: {{ m.purchase_price | inr }} | Selling: {{ m.selling_price | inr }}\nMfg: {{ m.mfg_date }} | Exp: {{ m.expiry_date }}\nLocation: {{ m.storage_location }}')">Details</button>
+              <form method="POST" action="{{ url_for('delete_medicine', medicine_id=m.medicine_id) }}" onsubmit="return confirm('Delete {{ m.name }}?');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
